@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Portfolio Theory Lab: 2023–24 Thunder</title>
+<meta name="claude:search" content="Interactive explainer of Modern Portfolio Theory using the 2023–24 Oklahoma City Thunder roster. Includes a two-player diversification slider, a lineup builder showing risk and expected performance, backtest results, and an on/off explorer showing how each player’s Game Score changes with each teammate on the floor. Similar to a portfolio optimization tutorial or a sports analytics dashboard.">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#f2f5f9;--panel:#fff;--ink:#0f1b2d;--mut:#5a6b82;--line:#d3dce8;--you:#e8391d;--blue:#007ac1;color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b1320;--panel:#121d2e;--ink:#e8eef7;--mut:#93a4bb;--line:#23324a;--you:#ff6b4a;--blue:#4fb0ff;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0b1320;--panel:#121d2e;--ink:#e8eef7;--mut:#93a4bb;--line:#23324a;--you:#ff6b4a;--blue:#4fb0ff;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:780px;margin:0 auto;padding:24px 18px 56px}
+h1{font-size:clamp(1.9rem,6vw,2.8rem);line-height:1.1;letter-spacing:-.02em;margin:.2em 0 .3em}
+h2{font-size:1.25rem;letter-spacing:-.01em;margin:0 0 .3em}
+section{border-top:2px solid var(--blue);padding:22px 0 8px;margin-top:28px}
+p{margin:.5em 0;max-width:68ch}.mut{color:var(--mut)}
+.big{font-size:1.6rem;font-weight:700;color:var(--you)}
+input[type=range]{width:100%;accent-color:var(--blue)}
+.row{display:grid;grid-template-columns:150px 1fr 44px;gap:10px;align-items:center;font-size:.9rem}
+.row b{text-align:right}
+button{font:inherit;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:6px 12px;margin:0 6px 8px 0;cursor:pointer}
+button:hover,button:focus-visible{border-color:var(--blue);outline:2px solid var(--blue);outline-offset:1px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin:14px 0}
+.grid div{background:var(--panel);border-left:4px solid var(--blue);padding:8px 12px}
+.grid small{display:block;color:var(--mut)}.grid b{font-size:1.3rem}
+.panel{background:var(--panel);border:1px solid var(--line);padding:8px;margin-top:8px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.9rem}
+th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:right}
+th:first-child,td:first-child{text-align:left}
+svg{width:100%;height:auto;display:block}.ax{stroke:var(--line);stroke-width:1.5}.t{fill:var(--mut);font-size:11px}
+.pl{fill:var(--mut);opacity:.55}.pr{fill:var(--blue)}.me{fill:var(--you);stroke:var(--ink);stroke-width:1.5}
+details{border-top:1px solid var(--line);padding:8px 0}summary{cursor:pointer;font-weight:600}
+@media(max-width:520px){.row{grid-template-columns:105px 1fr 40px}}
+.brow{display:grid;grid-template-columns:84px 1fr 1fr 1fr;gap:8px;align-items:center;font-size:.9rem;padding:3px 0;border-bottom:1px solid var(--line)}
+.brow.head{font-weight:600;color:var(--mut)}.cell{display:flex;align-items:center;gap:6px}
+.bar{position:relative;flex:1;height:14px;background:var(--bg)}.bar::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:1px;background:var(--mut)}
+.bar i{position:absolute;top:0;bottom:0}.cell b{width:40px;text-align:right;font-size:.8rem}
+select{font:inherit;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:6px 10px}
+@media(max-width:520px){.brow{grid-template-columns:62px 1fr 1fr 1fr;font-size:.8rem}}
+</style></head><body><main>
+<h1>Why a roster is a portfolio</h1>
+<p>Modern Portfolio Theory says an asset should be judged by how it behaves <em>alongside</em> the others, not alone. Here it is applied to the 2023–24 Oklahoma City Thunder: 10 players, 82 games, a “return” of Game Score per 36 minutes, and a minutes share as the “weight”.</p>
+
+<section><h2>Step 1: Why mixing lowers risk</h2>
+<p>Take two players who each swing about 8 points from game to game. Give each half the minutes, then slide the correlation: how often their good and bad nights line up.</p>
+<input type="range" id="rho" min="-1" max="1" step="0.05" value="0.5" aria-label="Correlation between the two players">
+<p id="ro"></p>
+<p class="mut">At correlation 1 there is no benefit. At 0 the swings partly cancel. Your Thunder correlations ran from about −0.20 to +0.30, so most pairs sit near the helpful end.</p></section>
+
+<section><h2>Step 2: Build a lineup from the real data</h2>
+<p>Each slider is a player’s share of minutes. Try a preset, then change it and watch the risk. The grey dots are single players, the blue dots are the presets, and the orange dot is your mix.</p>
+<div id="pre"></div>
+<div id="sl"></div>
+<div class="grid" id="out"></div>
+<div class="panel"><svg id="ch" viewBox="0 0 600 335" role="img" aria-label="Risk versus expected performance for players and portfolios"></svg></div>
+<p class="mut">“Risk saved by mixing” is the gap between the players’ average risk and the portfolio’s risk. That gap is diversification. Figures use your covariance matrix rounded to one decimal, so they can differ from the notebook by a few hundredths.</p></section>
+
+<section><h2>Step 3: What the backtest found</h2>
+<p>In-sample, the optimizer won: return ÷ risk of 5.16 against 4.79 for the real minutes and 4.68 for equal weights. On unseen games it lost.</p>
+<div class="scroll"><table><tr><th>Out-of-sample return ÷ risk</th><th>Equal</th><th>Actual</th><th>Top 5</th><th>Markowitz</th><th>Min var</th></tr>
+<tr><td>Train 41 / test 41</td><td>4.53</td><td>4.73</td><td>4.50</td><td>3.99</td><td>3.58</td></tr>
+<tr><td>Train 49 / test 33</td><td>4.93</td><td>4.94</td><td>4.45</td><td>4.23</td><td>3.96</td></tr>
+<tr><td>Train 57 / test 25</td><td>4.98</td><td>4.84</td><td>4.05</td><td>3.71</td><td>3.93</td></tr>
+<tr><td>Train 65 / test 17</td><td>4.85</td><td>4.39</td><td>3.55</td><td>3.08</td><td>3.36</td></tr></table></div>
+<p>Spreading minutes across the whole rotation kept game-to-game swings small. The optimizer concentrated minutes based on averages and correlations estimated from only 40–65 games, and those estimates were too noisy to trust.</p></section>
+
+<section><h2>Step 4: Does a player change with who’s on the floor?</h2>
+<p>For each player, compare Game Score per 36 minutes with a teammate on the floor against the same player with that teammate off. Pick a player. The raw bars are the plain comparison. The adjusted bars account for everyone else on the floor (ridge regression), which shrinks effects toward zero, so compare patterns and not sizes.</p>
+<p><select id="who" aria-label="Player"></select></p>
+<div id="bars"></div>
+<p class="mut" id="bnote"></p>
+<p>Most of Shai’s swing is shot sharing: with other starters on, he uses 6 to 9 fewer possessions per 36, and at his rate of about 1.00 Game Score per possession used that costs about as many points. Five-man chemistry could not be measured: of 617 lineups only one played 200 or more minutes, and adding pair terms did not consistently improve predictions on unseen games. Any chemistry beyond the sum of the parts is too small to detect in one season.</p></section>
+
+<section><h2>Key terms</h2>
+<details><summary>Expected return and risk</summary><p>Expected return is the average score. Risk is the standard deviation: the typical distance of a game from that average.</p></details>
+<details><summary>Covariance and correlation</summary><p>Covariance asks whether two players’ good nights happen together. Correlation is the same idea rescaled from −1 to +1.</p></details>
+<details><summary>Return ÷ risk (Sharpe-style ratio)</summary><p>Performance per unit of inconsistency. There is no risk-free option in basketball, so no risk-free rate is subtracted.</p></details>
+<details><summary>Efficient frontier</summary><p>The curve of portfolios with the lowest risk for each level of expected performance. Anything below it gives up performance for the same risk.</p></details>
+<details><summary>Estimation error</summary><p>The optimizer treats estimated averages and correlations as truth, so it rewards luck in the training data. Backtesting on later games exposes that.</p></details>
+<details><summary>Lookahead bias</summary><p>Using information from the future to make a past decision. Splitting games by date, never randomly, avoids it.</p></details></section>
+
+</main><script>
+const N=["Aaron Wiggins","Cason Wallace","Chet Holmgren","Isaiah Joe","Jalen Williams","Jaylin Williams","Josh Giddey","Kenrich Williams","Luguentz Dort","Shai Gilgeous-Alexander"];
+const mu=[14.07,10.52,18.42,11.88,17.99,11.72,15.64,10.77,9.92,27.52];
+const S=[[56.0,10.5,4.1,15.8,-0.3,9.1,2.8,7.8,-6.6,9.2],[10.5,51.0,0.3,4.7,1.9,7.1,1.5,9.8,7.4,-1.2],[4.1,0.3,79.2,-5.6,6.0,13.4,-13.1,-4.0,7.2,20.6],[15.8,4.7,-5.6,62.4,6.2,7.7,4.0,5.5,-1.6,7.3],[-0.3,1.9,6.0,6.2,56.9,8.6,15.5,14.4,-2.7,-4.6],[9.1,7.1,13.4,7.7,8.6,52.8,7.2,-10.0,10.5,-9.9],[2.8,1.5,-13.1,4.0,15.5,7.2,56.2,0.6,-0.8,8.0],[7.8,9.8,-4.0,5.5,14.4,-10.0,0.6,81.4,-0.8,-1.5],[-6.6,7.4,7.2,-1.6,-2.7,10.5,-0.8,-0.8,53.3,0.8],[9.2,-1.2,20.6,7.3,-4.6,-9.9,8.0,-1.5,0.8,61.9]];
+const P={"Equal":Array(10).fill(.1),"Actual minutes":[.065,.097,.139,.082,.128,.045,.116,.054,.129,.147],"Optimized (in-sample)":[.074,.071,.062,.037,.158,.099,.092,.059,.098,.25],"Top 5 by mean":[.2,0,.2,0,.2,0,.2,0,0,.2]};
+function calc(w){let r=0,v=0,l=0;for(let i=0;i<10;i++){r+=w[i]*mu[i];l+=w[i]*Math.sqrt(S[i][i]);for(let j=0;j<10;j++)v+=w[i]*w[j]*S[i][j]}return{r,s:Math.sqrt(v),l}}
+const rho=document.getElementById("rho"),ro=document.getElementById("ro");
+rho.oninput=()=>{const r=+rho.value,x=8*Math.sqrt((1+r)/2);ro.innerHTML=`Correlation <b>${r.toFixed(2)}</b> gives mixed risk <span class="big">${x.toFixed(2)}</span>. Each player alone is 8.00, so mixing cuts risk by ${((1-x/8)*100).toFixed(0)}%.`};rho.oninput();
+const box=document.getElementById("sl"),pre=document.getElementById("pre"),out=document.getElementById("out"),ch=document.getElementById("ch");
+let raw=Array(10).fill(10);
+N.forEach((n,i)=>box.insertAdjacentHTML("beforeend",`<label class="row"><span>${n}</span><input type="range" min="0" max="100" value="10" data-i="${i}"><b id="p${i}">10%</b></label>`));
+box.addEventListener("input",e=>{raw[e.target.dataset.i]=+e.target.value;draw()});
+Object.keys(P).forEach(k=>{const b=document.createElement("button");b.textContent=k;b.onclick=()=>{raw=P[k].map(x=>Math.round(x*400));[...box.querySelectorAll("input")].forEach((el,i)=>el.value=raw[i]);draw()};pre.appendChild(b)});
+const X=r=>50+(r-2)*66.25,Y=m=>290-(m-8)*12.5;
+function draw(){
+ const t=raw.reduce((a,b)=>a+b,0);
+ if(!t){out.textContent="Give at least one player some minutes.";return}
+ const w=raw.map(x=>x/t),c=calc(w);
+ w.forEach((x,i)=>document.getElementById("p"+i).textContent=(x*100).toFixed(0)+"%");
+ out.innerHTML=`<div><small>Expected performance</small><b>${c.r.toFixed(2)}</b></div><div><small>Risk</small><b>${c.s.toFixed(2)}</b></div><div><small>Return ÷ risk</small><b>${(c.r/c.s).toFixed(2)}</b></div><div><small>Risk saved by mixing</small><b>${(c.l-c.s).toFixed(2)}</b></div>`;
+ let s=`<line class="ax" x1="50" y1="290" x2="580" y2="290"/><line class="ax" x1="50" y1="15" x2="50" y2="290"/><text class="t" x="55" y="12">Expected performance</text><text class="t" x="315" y="328" text-anchor="middle">Risk (std dev of game score per 36)</text>`;
+ [2,4,6,8,10].forEach(v=>s+=`<text class="t" x="${X(v)}" y="306" text-anchor="middle">${v}</text>`);
+ [10,15,20,25].forEach(v=>s+=`<text class="t" x="44" y="${Y(v)+4}" text-anchor="end">${v}</text>`);
+ N.forEach((n,i)=>s+=`<circle class="pl" cx="${X(Math.sqrt(S[i][i]))}" cy="${Y(mu[i])}" r="5"><title>${n}</title></circle>`);
+ Object.keys(P).forEach(k=>{const q=calc(P[k]);s+=`<circle class="pr" cx="${X(q.s)}" cy="${Y(q.r)}" r="5"><title>${k}</title></circle><text class="t" x="${X(q.s)+8}" y="${Y(q.r)+4}">${k.split(" ")[0]}</text>`});
+ s+=`<circle class="me" cx="${X(c.s)}" cy="${Y(c.r)}" r="7"><title>Your mix</title></circle>`;
+ ch.innerHTML=s}
+const O=["Shai","Chet","Luguentz","Jalen","Josh","Cason","Isaiah","Aaron","Kenrich","Jaylin"],NA=null;
+const RAW=[[NA,-7.0,-7.1,-7.9,-7.8,7.2,8.1,3.1,8.7,4.3],[0.0,NA,0.8,2.4,4.2,-2.0,-3.0,-1.3,-4.6,-2.7],[-4.1,0.4,NA,-0.9,0.7,2.0,-0.5,1.3,-1.5,-1.2],[-3.5,-2.8,-3.8,NA,-4.6,0.7,0.7,5.4,3.7,3.6],[0.7,0.2,3.0,-0.3,NA,-1.9,-0.5,0.7,-2.7,-1.3],[-1.4,-0.6,-4.7,0.3,-1.1,NA,1.3,1.4,-0.2,1.2],[-1.5,-0.9,-0.5,-1.1,5.0,0.5,NA,0.5,3.0,-1.1],[-2.6,-3.9,2.6,-0.6,5.2,-1.6,-4.0,NA,2.0,2.7],[-0.5,-0.5,2.9,-3.3,1.6,-3.1,-1.2,1.7,NA,0.0],[-0.9,-1.4,-1.7,0.1,1.7,1.0,0.1,2.3,-0.3,NA]];
+const ADJ=[[NA,-1.2,-1.2,-1.7,-1.6,1.4,1.7,0.1,1.6,0.3],[-0.2,NA,-0.1,0.5,1.3,-0.6,-0.6,-0.3,-0.9,-0.2],[-1.0,0.1,NA,-0.3,0.2,0.5,-0.1,0.2,-0.4,-0.3],[-0.7,-0.5,-0.9,NA,-1.3,-0.4,-0.1,1.2,0.5,0.5],[0.1,-0.1,0.8,-0.2,NA,-0.4,-0.1,0.3,-0.5,-0.3],[-0.4,-0.1,-1.1,0.1,-0.2,NA,0.4,0.3,-0.1,0.3],[-0.3,-0.2,-0.1,-0.2,0.9,0.1,NA,0.1,0.7,-0.3],[-0.5,-0.9,0.5,-0.1,1.1,-0.3,-0.8,NA,0.4,0.5],[-0.1,-0.1,0.5,-0.6,0.2,-0.6,-0.2,0.3,NA,0.0],[-0.1,-0.1,-0.3,0.0,0.3,0.2,0.0,0.4,0.0,NA]];
+const USE=[NA,-8.7,-6.1,-7.8,-9.4,5.4,9.1,6.3,5.9,6.8];
+const who=document.getElementById("who"),bars=document.getElementById("bars");
+O.forEach((n,i)=>who.add(new Option(n,i)));
+const track=(v,s)=>v==null?"":'<span class="bar"><i style="'+(v<0?"right:50%;background:var(--you)":"left:50%;background:var(--blue)")+';width:'+Math.abs(v)/s*50+'%"></i></span><b>'+(v>0?"+":"")+v.toFixed(1)+'</b>';
+function showWho(){const a=+who.value;
+ bars.innerHTML='<div class="brow head"><span>Teammate on</span><span>Raw</span><span>Adjusted</span><span>'+(a==0?"Possessions used":"")+'</span></div>'+
+ O.map((n,j)=>j==a?"":'<div class="brow"><span>'+n+'</span><span class="cell">'+track(RAW[a][j],9)+'</span><span class="cell">'+track(ADJ[a][j],2)+'</span><span class="cell">'+(a==0?track(USE[j],9):"")+'</span></div>').join("");
+ document.getElementById("bnote").textContent="Game Score per 36 for "+O[a]+" with each teammate on versus off. Blue is better with that teammate. Raw bars use a wider scale than adjusted bars. Figures are copied from the notebook outputs, rounded to one decimal."}
+who.onchange=showWho;showWho();
+draw();
+</script></body></html>
