@@ -28,4 +28,4 @@ To study something else (another team, or stocks), write a new data layer and wi
 `pip install -r requirements.txt`, then `pytest` and `python run_thunder.py`. If the NBA site blocks you, the CSVs in `data/` are enough.
 
 ## Notes
-Built as an exploratory project with help from Claude, which helped with the code and suggested some of the methods (the slice-based on/off analysis and ridge adjustment). I defined the question and the on/off extension, chose the metric and backtest design, ran and checked every step against official NBA data, and reviewed the conclusions. Limitations: Game Score ignores defense; one team and one season is a small sample; the on/off results are descriptive, not causal.
+Built as an exploratory project with help from Claude, which helped with the code and suggested some of the methods (the slice-based on/off analysis and ridge adjustment). I defined the question and the on/off extension, chose the metric and backtest design, ran and checked every step against official NBA data, and wrote the conclusions. Limitations: Game Score ignores defense; one team and one season is a small sample; the on/off results are descriptive, not causal.
