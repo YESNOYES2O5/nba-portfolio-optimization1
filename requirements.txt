@@ -4,3 +4,4 @@ scipy
 matplotlib
 nba_api
 pytest
+jinja2
