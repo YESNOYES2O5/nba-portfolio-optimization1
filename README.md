@@ -7,7 +7,7 @@ Can Modern Portfolio Theory (Markowitz) build a better NBA roster, and do player
 ## Findings
 - On the training window of the 70/30 split, mean-variance optimization scored about 8% higher return per unit of risk than the coach’s actual minutes (5.16 vs 4.79), but on unseen games it lost to equal weighting and actual minutes at all four chronological splits, consistent with estimation error from only 40-65 training games.
 - A player's production depends on who is on the floor, mostly through shot sharing: Shai Gilgeous-Alexander uses 6-9 fewer possessions per 36 minutes with other starters on, and his Game Score falls by about the same amount.
-- Five-man chemistry could not be measured in one season: of 617 lineups, only one played 200+ minutes, and pair terms did not consistently improve predictions on held-out games.
+- Five-man lineup effects could not be measured in one season: of 617 lineups only one played 200+ minutes, and pair terms did not consistently improve predictions on held-out games. With one season of data, lineup and pair effects beyond individual player contributions could not be distinguished from noise.
 
 ## Data
 Official NBA stats via `nba_api`: 2023-24 regular-season game logs, game rotations, and play-by-play for the Thunder, saved as CSV files in this repo.
