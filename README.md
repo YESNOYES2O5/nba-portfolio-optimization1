@@ -22,4 +22,4 @@ To study something else (another team, or stocks), write a new data layer and wi
 `pip install -r requirements.txt`, then `pytest` and `python run_thunder.py`. If the NBA site blocks you, the CSVs in `data/` are enough.
 
 ## Notes
-Built as a learning project with AI assistance (Claude) for code and explanations; analysis choices, validation, and interpretation were reviewed and written up by me. Game Score ignores defense, one team and one season is a small sample, and the on/off results are descriptive, not causal.
+Built as an exploratory sports analytics project. Claude was used as an AI coding assistant for syntax, debugging, and concept explanations, while all analytical decisions, data validation, and final interpretations were designed and written by me. Game Score ignores defence; one team and one season is a small sample, and the on/off results are descriptive, not causal.
