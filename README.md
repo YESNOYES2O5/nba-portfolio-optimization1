@@ -5,7 +5,7 @@ Can Modern Portfolio Theory (Markowitz) build a better NBA roster, and do player
 **[Interactive demo](https://yesnoyes2o5.github.io/nba-portfolio-optimization1/)** |
 
 ## Findings
-- Mean-variance optimization improved return per unit of risk by about 8% over the coach's actual minutes on the data it was fitted to, but lost to equal weighting and actual minutes on unseen games at all four chronological splits, consistent with estimation error from only 40-65 training games.
+- On the training window of the 70/30 split, mean-variance optimization scored about 8% higher return per unit of risk than the coach’s actual minutes (5.16 vs 4.79), but on unseen games it lost to equal weighting and actual minutes at all four chronological splits, consistent with estimation error from only 40-65 training games.
 - A player's production depends on who is on the floor, mostly through shot sharing: Shai Gilgeous-Alexander uses 6-9 fewer possessions per 36 minutes with other starters on, and his Game Score falls by about the same amount.
 - Five-man chemistry could not be measured in one season: of 617 lineups, only one played 200+ minutes, and pair terms did not consistently improve predictions on held-out games.
 
