@@ -2,9 +2,7 @@
 
 Can Modern Portfolio Theory (Markowitz) build a better NBA roster, and do players change based on who's on the floor? Tested on the 2023-24 Oklahoma City Thunder (10 players; 82 games for the portfolio analysis, 81 for the on/off analysis because one game's rotation data was unusable).
 
-**[Interactive demo](https://yesnoyes2o5.github.io/nba-portfolio-optimization1/)** | Notebooks: see the `notebooks/` folder
-
-![How each player changes when a teammate is on the floor](notebooks/chemistry_map_adjusted.png)
+**[Interactive demo](https://yesnoyes2o5.github.io/nba-portfolio-optimization1/)** |
 
 ## Findings
 - Mean-variance optimization improved return per unit of risk by about 8% over the coach's actual minutes on the data it was fitted to, but lost to equal weighting and actual minutes on unseen games at all four chronological splits, consistent with estimation error from only 40-65 training games.
